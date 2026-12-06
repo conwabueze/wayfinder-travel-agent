@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+notes/
+.DS_Store
 __pycache__/
 *.py[cod]
 .venv/
@@ -7,3 +11,4 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+node_modules/

@@ -2,11 +2,18 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
+from threading import Lock
+from uuid import UUID, uuid4
+from tracing import setup_tracing
+
+tracer_provider = setup_tracing()
+
 from agent import build_agent
 
 load_dotenv()
 
 agent = build_agent()
+conversation_lock = Lock()
 
 app = FastAPI(
     title="LangGraph Agent API",
@@ -17,17 +24,30 @@ app = FastAPI(
 
 class ChatRequest(BaseModel):
     message: str
+    conversation_id: UUID | None = None
 
 
 class ChatResponse(BaseModel):
     response: str
+    conversation_id: UUID
 
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """Send a message to the agent and get a response."""
-    result = agent.invoke({"messages": [HumanMessage(content=request.message)]})
-    return ChatResponse(response=result["messages"][-1].content)
+    conversation_id = request.conversation_id or uuid4()
+    config = {"configurable": {"thread_id": str(conversation_id)}}
+
+    # Serialize runs so concurrent requests cannot overwrite conversation state.
+    with conversation_lock:
+        result = agent.invoke(
+            {"messages": [HumanMessage(content=request.message)]}, config=config
+        )
+
+    return ChatResponse(
+        response=result["messages"][-1].content,
+        conversation_id=conversation_id,
+    )
 
 
 @app.get("/health")
