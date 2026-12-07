@@ -6,11 +6,10 @@ from threading import Lock
 from uuid import UUID, uuid4
 from tracing import setup_tracing
 
+load_dotenv()
 tracer_provider = setup_tracing()
 
 from agent import build_agent
-
-load_dotenv()
 
 agent = build_agent()
 conversation_lock = Lock()

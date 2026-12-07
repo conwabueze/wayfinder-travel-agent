@@ -2,14 +2,19 @@ import operator
 import json
 from typing import Annotated, Literal
 
+import httpx
+from ddgs.exceptions import DDGSException
 from dotenv import load_dotenv
 from langchain_community.tools import DuckDuckGoSearchRun
 from langchain_core.messages import AnyMessage, SystemMessage, ToolMessage
+from langchain_core.tools import ToolException
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver #add memory saver to keep conversation state for future runs
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
-from hotel_tool import search_hotels
+from pydantic import ValidationError
+from prompts import SYSTEM_PROMPT
+from tools.hotel import search_hotels
 
 load_dotenv()
 
@@ -27,16 +32,7 @@ class MessagesState(TypedDict):
 
 def llm_call(state: MessagesState) -> dict:
     """Call the LLM with the current messages and available tools."""
-    system_message = SystemMessage(
-        content="You are a helpful assistant that can search the web to answer questions. "
-        "Use the search tool when you need current information. "
-        "For hotel recommendations, use the fictional hotel inventory tool and clearly "
-        "explain that its hotels and prices are examples, not live or bookable. "
-        "Prices are per room per night before taxes and fees; availability is not checked. "
-        "Do not claim unsupported amenities, dates, currency conversions, or total costs are verified. "
-        "If the destination or required currency is unclear, ask a clarifying question. "
-        "Respect strict budget limits such as 'under' and never invent matching hotels."
-    )
+    system_message = SystemMessage(content=SYSTEM_PROMPT)
 
     messages_for_model = [system_message] + state["messages"]
 
@@ -49,12 +45,32 @@ def tool_node(state: MessagesState) -> dict:
     """Execute tool calls from the last message."""
     result = []
     for tool_call in state["messages"][-1].tool_calls:
-        tool = tools_by_name[tool_call["name"]]
-        observation = tool.invoke(tool_call["args"])
+        tool = tools_by_name.get(tool_call["name"])
+        if tool is None:
+            result.append(tool_error(tool_call["id"], "unknown_tool", "The requested tool is unavailable."))
+            continue
+
+        try:
+            observation = tool.invoke(tool_call["args"])
+        except ValidationError:
+            result.append(tool_error(
+                tool_call["id"], "invalid_arguments",
+                "The tool arguments were invalid. Check the tool input requirements.",
+            ))
+            continue
+        except (ToolException, DDGSException, httpx.HTTPError, TimeoutError):
+            result.append(tool_error(tool_call["id"], "tool_unavailable", "The tool could not complete the request."))
+            continue
         if isinstance(observation, dict):
             observation = json.dumps(observation)
         result.append(ToolMessage(content=observation, tool_call_id=tool_call["id"]))
     return {"messages": result}
+
+
+def tool_error(tool_call_id: str, error_code: str, message: str) -> ToolMessage:
+    """Return an error linked to the tool request so the model can respond."""
+    error = {"status": "tool_error", "error": error_code, "message": message}
+    return ToolMessage(content=json.dumps(error), tool_call_id=tool_call_id, status="error")
 
 
 def should_continue(state: MessagesState) -> Literal["tool_node", "__end__"]:

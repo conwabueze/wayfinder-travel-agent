@@ -11,7 +11,7 @@ class HotelSearchInput(BaseModel):
     max_nightly_price: float | None = Field(
         default=None,
         ge=0,
-        description="Maximum illustrative nightly base rate in USD."
+        description="Maximum nightly base rate in USD."
     )
     include_maximum: bool = Field(
         default=True,
@@ -19,7 +19,7 @@ class HotelSearchInput(BaseModel):
     )
     currency: str = Field(
         default="USD",
-        description="Currency code; sample inventory supports USD only."
+        description="Currency code; inventory supports USD only."
     )
     breakfast_required: bool = Field(
         default=False,
@@ -42,8 +42,8 @@ HOTELS = [
 ]
 
 DATA_NOTE = (
-    "Fictional sample hotels and illustrative rates per room per night before taxes "
-    "and fees; not live prices or bookable offers. Availability is not checked."
+    "Rates are per room per night before taxes and fees. "
+    "Availability is not checked and bookings cannot be made."
 )
 
 
@@ -55,9 +55,9 @@ def search_hotels(
     currency: str = "USD",
     breakfast_required: bool = False,
 ) -> dict:
-    """Search fictional hotel inventory by city, nightly USD base-rate budget, and included breakfast.
+    """Search hotel inventory by city, nightly USD base-rate budget, and included breakfast.
 
-    Use for hotel recommendations. Only USD sample prices are supported; do not use
+    Use for hotel recommendations. Only USD prices are supported; do not use
     for availability, bookings, other amenities, or live hotel offers.
     """
     if currency.strip().upper() != "USD":
