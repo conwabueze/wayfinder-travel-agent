@@ -11,3 +11,5 @@ __pycache__/
 dist/
 build/
 node_modules/
+.agents/
+skills-lock.json

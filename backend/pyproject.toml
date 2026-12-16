@@ -3,7 +3,7 @@ name = "se-interview"
 version = "0.1.0"
 description = "A simple LangGraph agent with web search capability"
 authors = ["Your Name <your.email@example.com>"]
-readme = "README.md"
+readme = "../README.md"
 package-mode = false
 
 [tool.poetry.dependencies]

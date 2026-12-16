@@ -7,9 +7,17 @@ from phoenix.otel import register
 
 
 def setup_tracing():
+    project_name = (
+        os.getenv("PHOENIX_PROJECT")
+        or os.getenv("PHOENIX_PROJECT_NAME")
+        or "wayfinder"
+    )
+    # Let register() resolve PHOENIX_COLLECTOR_ENDPOINT natively so origin URLs
+    # (e.g. http://localhost:6006 or Phoenix Cloud / Arize AX) get /v1/traces appended.
     tracer_provider = register(
-        project_name=os.getenv("PHOENIX_PROJECT_NAME", "wayfinder"),
-        endpoint=os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://127.0.0.1:6006/v1/traces"),
+        project_name=project_name,
+        protocol="http/protobuf",
+        batch=True,
     )
     LangChainInstrumentor().instrument(tracer_provider=tracer_provider)
     return tracer_provider

@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from langchain_core.messages import HumanMessage
+from openinference.instrumentation import using_session
 from pydantic import BaseModel
 from threading import Lock
 from uuid import UUID, uuid4
@@ -38,7 +39,8 @@ def chat(request: ChatRequest):
     config = {"configurable": {"thread_id": str(conversation_id)}}
 
     # Serialize runs so concurrent requests cannot overwrite conversation state.
-    with conversation_lock:
+    # Wrap with using_session so session.id propagates cleanly to all nested spans.
+    with conversation_lock, using_session(str(conversation_id)):
         result = agent.invoke(
             {"messages": [HumanMessage(content=request.message)]}, config=config
         )
