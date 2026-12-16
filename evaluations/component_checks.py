@@ -13,8 +13,8 @@ Evaluates two objective agent mechanics on exported Phoenix spans:
    `no_matches`?
 
 Run from the repository root:
-    uv run evaluations/component_checks.py notes/exports/wayfinder-baseline-v2-spans.json \
-        --output notes/exports/component-checks-results.json --annotate
+    uv run evaluations/component_checks.py /tmp/wayfinder-spans.json \
+        --output /tmp/component-checks-results.json --annotate
 """
 
 import argparse

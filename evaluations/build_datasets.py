@@ -15,7 +15,7 @@
    normal happy-path / non-hotel control queries for v1 vs. v2 Experiments.
 
 Run from the repository root:
-    uv run evaluations/build_datasets.py
+    uv run evaluations/build_datasets.py --v2-results /tmp/frustration-v2-results.json
 """
 
 import argparse
@@ -123,7 +123,7 @@ def upload_dataset(endpoint: str, name: str, description: str, inputs: list[dict
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--endpoint", default="http://127.0.0.1:6006")
-    parser.add_argument("--v2-results", type=Path, default=Path("notes/exports/frustration-v2-results.json"))
+    parser.add_argument("--v2-results", type=Path, default=Path("/tmp/frustration-v2-results.json"))
     args = parser.parse_args()
 
     # Check existing datasets to avoid duplicate-name errors

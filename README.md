@@ -74,6 +74,12 @@ cd backend
 poetry run python -m unittest discover -s tests -v
 ```
 
+Run evaluator counterexample & regression tests from the repository root:
+
+```bash
+uv run evaluations/test_evaluators.py
+```
+
 ## Full Evaluation & Experiment Flywheel
 
 With Phoenix running and at least 10 multi-turn queries traced into `PHOENIX_PROJECT=wayfinder-baseline-v2`, export root and child spans via the Phoenix CLI (`px`):
@@ -135,7 +141,8 @@ wayfinder-travel-agent/
 │   ├── frustration.py           # Baseline v1 frustration judge (gpt-4o-mini)
 │   ├── frustration_v2.py        # Cross-provider calibrated v2 judge (Gemini) + alignment report
 │   ├── build_datasets.py        # Creates Dataset A (frustrated) & Dataset B (exam)
-│   └── run_experiments.py       # Runs v1 vs v2 vs v3 Phoenix Experiments
+│   ├── run_experiments.py       # Runs v1 vs v2 vs v3 Phoenix Experiments
+│   └── test_evaluators.py       # 6 counterexample tests for deterministic evaluators
 ├── frontend/                    # React + Vite chat interface
 └── README.md
 ```

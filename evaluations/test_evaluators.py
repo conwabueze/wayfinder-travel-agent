@@ -1,4 +1,22 @@
-"""Counterexample and regression tests for deterministic Wayfinder evaluators."""
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "arize-phoenix-client>=1,<2",
+#   "ddgs>=9",
+#   "httpx>=0.27,<1",
+#   "langchain-community>=0.3",
+#   "langchain-core>=0.3",
+#   "langchain-openai>=0.3",
+#   "langgraph>=0.4",
+#   "pydantic>=2,<3",
+#   "python-dotenv>=1,<2",
+# ]
+# ///
+"""Counterexample and regression tests for deterministic Wayfinder evaluators.
+
+Run from the repository root:
+    uv run evaluations/test_evaluators.py
+"""
 
 import sys
 import unittest

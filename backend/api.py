@@ -16,8 +16,8 @@ agent = build_agent()
 conversation_lock = Lock()
 
 app = FastAPI(
-    title="LangGraph Agent API",
-    description="A simple API for interacting with a LangGraph agent that can search the web",
+    title="Wayfinder Travel Agent API",
+    description="LangGraph travel assistant API with structured hotel search and Arize Phoenix tracing",
     version="0.1.0",
 )
 

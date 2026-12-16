@@ -9,8 +9,8 @@ when grading a GPT-4o agent. Tightens the v1 rubric based on human-vs-LLM disagr
 (Q21, Q28) where clarifying/next-step questions were over-flagged as frustrated.
 
 Run from the repository root:
-    uv run evaluations/frustration_v2.py notes/exports/wayfinder-baseline-v2-spans.json \
-        --output notes/exports/frustration-v2-results.json --annotate
+    uv run evaluations/frustration_v2.py /tmp/wayfinder-spans.json \
+        --output /tmp/frustration-v2-results.json --annotate
 """
 
 import argparse
